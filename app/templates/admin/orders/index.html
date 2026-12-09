@@ -22,6 +22,16 @@
         </div>
     </div>
 
+    {% if pendientes_gestion %}
+    <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 rounded-4">
+        <span><i class="bi bi-exclamation-triangle-fill me-1"></i>
+            <strong>{{ pendientes_gestion }}</strong> pedido(s) todavía no llegaron a Gestión de Pedidos (bandeja de VENTAS).</span>
+        <form method="POST" action="{{ url_for('orders.retry_gestion') }}" class="m-0">
+            <button class="btn btn-sm btn-warning rounded-pill fw-bold"><i class="bi bi-arrow-repeat me-1"></i> Reintentar envío</button>
+        </form>
+    </div>
+    {% endif %}
+
     <!-- Quick Stats -->
     <div class="row g-3 mb-4">
         <div class="col-md-4">
@@ -89,6 +99,7 @@
                         <th>Entrega</th>
                         <th class="text-end">Total ($)</th>
                         <th class="text-center">Estado</th>
+                        <th class="text-center">Gestión de Pedidos</th>
                         <th class="text-end pe-4">Acciones</th>
                     </tr>
                 </thead>
@@ -115,6 +126,15 @@
                             <span class="badge bg-success rounded-pill px-2 py-1">Entregado</span>
                             {% elif order.status == 'cancelado' %}
                             <span class="badge bg-danger rounded-pill px-2 py-1">Cancelado</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if order.gestion_estado == 'enviado' %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" title="En la bandeja de VENTAS"><i class="bi bi-check2-circle me-1"></i>Enviado</span>
+                            {% elif order.gestion_estado == 'pendiente' %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill" title="{{ order.gestion_error or '' }}"><i class="bi bi-hourglass-split me-1"></i>Sin enviar</span>
+                            {% else %}
+                            <span class="text-muted small">—</span>
                             {% endif %}
                         </td>
                         <td class="text-end pe-4">

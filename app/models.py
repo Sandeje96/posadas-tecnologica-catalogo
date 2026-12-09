@@ -140,6 +140,12 @@ class Order(db.Model):
     status = db.Column(db.String(50), default='pendiente', nullable=False, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
+    # Envío a Gestión de Pedidos (bandeja "Pedidos Web" de VENTAS).
+    # None = pedido anterior a la integración; 'pendiente' = falta enviar; 'enviado' = ya llegó.
+    gestion_estado = db.Column(db.String(20), nullable=True, index=True)
+    gestion_error = db.Column(db.Text, nullable=True)
+    gestion_enviado_at = db.Column(db.DateTime, nullable=True)
+
     items = db.relationship('OrderItem', backref='order', lazy=True, cascade='all, delete-orphan')
 
     def __repr__(self):

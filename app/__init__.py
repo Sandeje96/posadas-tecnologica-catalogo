@@ -73,5 +73,18 @@ def create_app():
                 conn.commit()
         except Exception:
             pass
+        # Columnas del envío a Gestión de Pedidos (pedidos existentes quedan en NULL = no se envían)
+        try:
+            from sqlalchemy import text
+            with db.engine.connect() as conn:
+                for col, tipo in [
+                    ('gestion_estado', 'VARCHAR(20)'),
+                    ('gestion_error', 'TEXT'),
+                    ('gestion_enviado_at', 'TIMESTAMP'),
+                ]:
+                    conn.execute(text(f'ALTER TABLE orders ADD COLUMN IF NOT EXISTS {col} {tipo}'))
+                conn.commit()
+        except Exception:
+            pass
 
     return app

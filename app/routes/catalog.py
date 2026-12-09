@@ -1,6 +1,6 @@
 from decimal import Decimal
 from datetime import datetime
-from flask import Blueprint, render_template, request, jsonify
+from flask import Blueprint, render_template, request, jsonify, current_app
 from app import db
 from app.models import Product, Order, OrderItem, Setting
 
@@ -119,7 +119,8 @@ def checkout():
             customer_city=customer_city or 'Posadas',
             notes=notes or None,
             total_amount=Decimal('0'),
-            status='pendiente'
+            status='pendiente',
+            gestion_estado='pendiente'  # se envía a la bandeja de VENTAS en Gestión de Pedidos
         )
         db.session.add(nuevo_pedido)
         db.session.flush()
@@ -154,6 +155,19 @@ def checkout():
 
         nuevo_pedido.total_amount = total_pedido
         db.session.commit()
+
+        # Enviar a Gestión de Pedidos. Si falla, el pedido igual queda guardado acá
+        # como 'pendiente' y se reintenta en el próximo pedido o desde el panel.
+        try:
+            from app.integracion_gestion import enviar_pedido, reintentar_pendientes
+            # Si este se envió bien, Gestión de Pedidos está en línea: se aprovecha para
+            # mandar hasta 3 que hayan quedado pendientes. Si falló, no se insiste
+            # para no hacer esperar al cliente.
+            if enviar_pedido(nuevo_pedido):
+                reintentar_pendientes(limite=3)
+        except Exception as e_envio:
+            db.session.rollback()
+            current_app.logger.error(f'Error enviando pedido a Gestión de Pedidos: {e_envio}')
 
         return jsonify({
             'success': True,

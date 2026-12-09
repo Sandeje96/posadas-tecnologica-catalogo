@@ -73,6 +73,27 @@
                 </div>
             </div>
 
+            <!-- Envío a Gestión de Pedidos -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body px-4 py-3">
+                    <label class="text-muted small fw-bold text-uppercase d-block mb-2">Gestión de Pedidos (VENTAS)</label>
+                    {% if order.gestion_estado == 'enviado' %}
+                    <div class="text-success fw-semibold"><i class="bi bi-check2-circle me-1"></i> En la bandeja "Pedidos Web" de VENTAS</div>
+                    {% if order.gestion_enviado_at %}<div class="small text-muted">Enviado el {{ order.gestion_enviado_at.strftime('%d/%m/%Y %H:%M') }} (UTC)</div>{% endif %}
+                    {% else %}
+                    {% if order.gestion_estado == 'pendiente' %}
+                    <div class="text-warning-emphasis fw-semibold mb-1"><i class="bi bi-hourglass-split me-1"></i> Todavía no se pudo enviar</div>
+                    {% if order.gestion_error %}<div class="small text-muted mb-2">{{ order.gestion_error }}</div>{% endif %}
+                    {% else %}
+                    <div class="small text-muted mb-2">Pedido anterior a la conexión con Gestión de Pedidos.</div>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('orders.send_to_gestion', order_id=order.id) }}" class="m-0">
+                        <button class="btn btn-sm btn-outline-primary rounded-pill"><i class="bi bi-send me-1"></i> Enviar a Gestión de Pedidos</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
             <!-- Cambio de Estado -->
             <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-header bg-white border-0 pt-4 px-4 pb-2">
