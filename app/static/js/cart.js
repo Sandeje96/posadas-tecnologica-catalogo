@@ -5,7 +5,9 @@
 
 'use strict';
 
-const CART_STORAGE_KEY = 'mundolimp_cart_v1';
+// v2: el carrito pasó a guardar litros (sin precios). Se usa otra clave para
+// descartar carritos viejos que tenían productos y precios del catálogo anterior.
+const CART_STORAGE_KEY = 'mundolimp_cart_v2';
 
 function getCart() {
   try {
@@ -26,37 +28,90 @@ function saveCart(cart) {
   updateCartUI();
 }
 
-function addToCart(product, qty = 1) {
-  const cart = getCart();
-  const existingIndex = cart.findIndex(item => item.id === product.id);
+/* Devuelve los litros como entero >= 1, o null si el valor no es válido. */
+function parseLitros(value) {
+  const text = String(value ?? '').trim();
+  if (!/^\d+$/.test(text)) return null;
+  const litros = parseInt(text, 10);
+  return litros >= 1 ? litros : null;
+}
 
-  if (existingIndex > -1) {
-    cart[existingIndex].quantity += qty;
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text ?? '';
+  return div.innerHTML;
+}
+
+function formatLitros(litros) {
+  return `${litros.toLocaleString('es-AR')} ${litros === 1 ? 'litro' : 'litros'}`;
+}
+
+function addToCart(product, litros = 1) {
+  const qty = parseLitros(litros);
+  if (qty === null) {
+    alert('Ingresá una cantidad de litros válida: un número entero, mínimo 1.');
+    return false;
+  }
+
+  const cart = getCart();
+  const existing = cart.find(item => item.id === product.id);
+
+  if (existing) {
+    existing.quantity += qty;
   } else {
     cart.push({
       id: product.id,
       name: product.name,
-      presentation: product.presentation || 'Bidón 5 Litros',
-      price: parseFloat(product.price) || 0,
       image: product.image || '',
       quantity: qty
     });
   }
 
   saveCart(cart);
-  showToastFeedback(`"${product.name}" agregado a tu pedido.`);
+  showToastFeedback(`${formatLitros(qty)} de "${product.name}" agregados a tu pedido.`);
+  return true;
 }
 
-function updateQuantity(productId, delta) {
-  let cart = getCart();
+/* Botón "Agregar" de una card: toma los litros del input de esa card. */
+function addToCartFromCard(btn) {
+  const productId = parseInt(btn.dataset.productId, 10);
+  const input = document.getElementById(`litros-${productId}`);
+  const ok = addToCart({
+    id: productId,
+    name: btn.dataset.productName,
+    image: btn.dataset.productImage || ''
+  }, input ? input.value : 1);
+
+  if (!ok && input) {
+    input.focus();
+    input.select();
+  } else if (input) {
+    input.value = 1;
+  }
+}
+
+function setQuantity(productId, value) {
+  const cart = getCart();
   const item = cart.find(i => i.id === productId);
   if (!item) return;
 
-  item.quantity += delta;
-  if (item.quantity <= 0) {
-    cart = cart.filter(i => i.id !== productId);
+  const qty = parseLitros(value);
+  if (qty === null) {
+    alert('Ingresá una cantidad de litros válida: un número entero, mínimo 1.');
+  } else {
+    item.quantity = qty;
+    saveCart(cart);
   }
+  renderCartModal();
+}
 
+function updateQuantity(productId, delta) {
+  const cart = getCart();
+  const item = cart.find(i => i.id === productId);
+  if (!item) return;
+
+  // Mínimo 1 litro: para sacar el producto se usa el botón de borrar
+  item.quantity = Math.max(1, item.quantity + delta);
   saveCart(cart);
   renderCartModal();
 }
@@ -73,27 +128,23 @@ function clearCart() {
   renderCartModal();
 }
 
-function getCartTotal() {
-  const cart = getCart();
-  return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+function getCartLitros() {
+  return getCart().reduce((sum, item) => sum + item.quantity, 0);
 }
 
 function getCartCount() {
-  const cart = getCart();
-  return cart.reduce((sum, item) => sum + item.quantity, 0);
+  return getCart().length;
 }
 
 function updateCartUI() {
   const count = getCartCount();
-  const total = getCartTotal();
+  const litros = getCartLitros();
 
-  // Badges in navbar and buttons
   document.querySelectorAll('.cart-count-badge').forEach(el => {
     el.textContent = count;
     el.style.display = count > 0 ? 'inline-block' : 'none';
   });
 
-  // Floating bottom-bar or floating button if present
   const floatingBtn = document.getElementById('floatingCartBtn');
   if (floatingBtn) {
     if (count > 0) {
@@ -101,7 +152,7 @@ function updateCartUI() {
       const countEl = floatingBtn.querySelector('.floating-cart-count');
       const totalEl = floatingBtn.querySelector('.floating-cart-total');
       if (countEl) countEl.textContent = `${count} ${count === 1 ? 'producto' : 'productos'}`;
-      if (totalEl) totalEl.textContent = `$${total.toLocaleString('es-AR')}`;
+      if (totalEl) totalEl.textContent = formatLitros(litros);
     } else {
       floatingBtn.classList.add('d-none');
     }
@@ -131,34 +182,29 @@ function renderCartModal() {
 
   let html = '';
   cart.forEach(item => {
-    const subtotal = item.price * item.quantity;
+    const name = escapeHtml(item.name);
     const imgTag = item.image
-      ? `<img src="/static/uploads/${item.image}" alt="${item.name}" class="rounded-3 border" style="width: 48px; height: 48px; object-fit: cover;">`
+      ? `<img src="${escapeHtml(item.image)}" alt="${name}" class="rounded-3 border bg-white" style="width: 48px; height: 48px; object-fit: contain;">`
       : `<div class="rounded-3 bg-light border d-flex align-items-center justify-content-center p-1" style="width: 48px; height: 48px;"><img src="/static/img/logo.png" alt="Mundolimp" style="width: 100%; height: 100%; object-fit: contain;"></div>`;
 
     html += `
-      <div class="d-flex align-items-center justify-content-between p-2 mb-2 bg-white rounded-3 border">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 mb-2 bg-white rounded-3 border">
         <div class="d-flex align-items-center gap-3">
           ${imgTag}
-          <div>
-            <div class="fw-bold text-dark small">${item.name}</div>
-            <div class="text-muted" style="font-size: 0.75rem;">${item.presentation} · $${item.price.toLocaleString('es-AR')} c/u</div>
-          </div>
+          <div class="fw-bold text-dark small">${name}</div>
         </div>
 
-        <div class="d-flex align-items-center gap-3">
-          <div class="input-group input-group-sm" style="width: 105px;">
-            <button class="btn btn-outline-secondary px-2" type="button" onclick="updateQuantity(${item.id}, -1)">
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <div class="input-group input-group-sm" style="width: 150px;">
+            <button class="btn btn-outline-secondary px-2" type="button" onclick="updateQuantity(${item.id}, -1)" aria-label="Restar un litro">
               <i class="bi bi-dash"></i>
             </button>
-            <span class="input-group-text bg-white px-2 fw-bold text-dark justify-content-center" style="min-width: 32px;">${item.quantity}</span>
-            <button class="btn btn-outline-secondary px-2" type="button" onclick="updateQuantity(${item.id}, 1)">
+            <input type="number" class="form-control text-center fw-bold px-1" value="${item.quantity}" min="1" step="1" inputmode="numeric"
+                   aria-label="Litros de ${name}" onchange="setQuantity(${item.id}, this.value)">
+            <span class="input-group-text px-2">L</span>
+            <button class="btn btn-outline-secondary px-2" type="button" onclick="updateQuantity(${item.id}, 1)" aria-label="Sumar un litro">
               <i class="bi bi-plus"></i>
             </button>
-          </div>
-
-          <div class="text-end" style="min-width: 80px;">
-            <span class="fw-bold text-dark small">$${subtotal.toLocaleString('es-AR')}</span>
           </div>
 
           <button class="btn btn-sm btn-link text-danger p-0 ms-1" onclick="removeFromCart(${item.id})" title="Quitar">
@@ -170,7 +216,7 @@ function renderCartModal() {
   });
 
   listContainer.innerHTML = html;
-  if (totalEl) totalEl.textContent = `$${getCartTotal().toLocaleString('es-AR')}`;
+  if (totalEl) totalEl.textContent = `${getCartLitros().toLocaleString('es-AR')} L`;
 }
 
 function openCartModal() {
@@ -257,9 +303,7 @@ async function submitOrder(e) {
     items: cart.map(item => ({
       product_id: item.id,
       product_name: item.name,
-      presentation: item.presentation,
-      quantity: item.quantity,
-      unit_price: item.price
+      quantity: item.quantity
     }))
   };
 
@@ -283,8 +327,9 @@ async function submitOrder(e) {
 
     if (res.ok && data.success) {
       // Pedido confirmado con éxito!
-      const orderNumber = data.order_number || 'S/N';
-      const totalAmount = data.total_amount ? `$${parseFloat(data.total_amount).toLocaleString('es-AR')}` : `$${getCartTotal().toLocaleString('es-AR')}`;
+      const orderNumber = escapeHtml(data.order_number || 'S/N');
+      const totalLitros = formatLitros(getCartLitros());
+      const totalProductos = cart.length;
 
       // Limpiar carrito local
       saveCart([]);
@@ -310,25 +355,25 @@ async function submitOrder(e) {
               </div>
               <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
                 <span class="text-muted small">Cliente / Comercio:</span>
-                <span class="fw-bold text-dark">${customerName}</span>
+                <span class="fw-bold text-dark">${escapeHtml(customerName)}</span>
               </div>
               <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
                 <span class="text-muted small">Teléfono:</span>
-                <span class="text-dark">${customerPhone}</span>
+                <span class="text-dark">${escapeHtml(customerPhone)}</span>
               </div>
               <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
                 <span class="text-muted small">Entrega en:</span>
-                <span class="text-dark">${customerAddress}</span>
+                <span class="text-dark">${escapeHtml(customerAddress)}</span>
               </div>
               <div class="d-flex justify-content-between pt-1">
-                <span class="fw-bold text-dark">Total del Pedido:</span>
-                <span class="fw-bold fs-5 text-success">${totalAmount}</span>
+                <span class="fw-bold text-dark">Productos:</span>
+                <span class="fw-bold text-primary">${totalProductos} · ${totalLitros}</span>
               </div>
             </div>
 
             <div class="alert alert-info border-0 rounded-4 text-start small mb-4">
               <i class="bi bi-info-circle-fill me-1"></i>
-              Nos pondremos en contacto vía telefónica o WhatsApp para coordinar el horario de entrega y método de pago (Efectivo / Transferencia).
+              Nos vamos a comunicar por teléfono o WhatsApp para enviarte el presupuesto (proforma) con el precio y coordinar la entrega.
             </div>
 
             <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-medium" data-bs-dismiss="modal" onclick="window.location.reload()">

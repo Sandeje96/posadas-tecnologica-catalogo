@@ -14,13 +14,8 @@
             <p class="mb-0 text-muted small">{{ products|length }} productos registrados en Mundolimp</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            <form method="POST" action="{{ url_for('products.seed_mundolimp') }}" class="d-inline">
-                <button type="submit" class="btn btn-outline-success rounded-pill fw-medium btn-sm" onclick="return confirm('¿Cargar el catálogo completo con los 70+ productos y presentaciones oficiales de Mundolimp?')">
-                    <i class="bi bi-magic me-1"></i>Cargar Productos Mundolimp
-                </button>
-            </form>
-            <button type="button" class="btn btn-outline-danger rounded-pill fw-medium btn-sm" data-bs-toggle="modal" data-bs-target="#clearCatalogModal">
-                <i class="bi bi-trash3 me-1"></i>Vaciar Catálogo Anterior
+            <button type="button" class="btn btn-outline-danger rounded-pill fw-medium btn-sm" data-bs-toggle="modal" data-bs-target="#replaceCatalogModal">
+                <i class="bi bi-arrow-repeat me-1"></i>Reemplazar por catálogo MUNDOLIMP ({{ total_catalogo }})
             </button>
             <a href="{{ url_for('products.new_product') }}" class="btn btn-primary rounded-pill fw-medium btn-sm">
                 <i class="bi bi-plus-circle me-1"></i>Nuevo Producto
@@ -32,23 +27,15 @@
     <div class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-body p-3">
             <form method="GET" class="row g-2 align-items-center">
-                <div class="col-md-5">
+                <div class="col-md-6">
                     <input type="text" class="form-control form-control-sm rounded-pill" name="buscar" value="{{ search }}"
-                           placeholder="Buscar por nombre, categoría o descripción...">
-                </div>
-                <div class="col-md-4">
-                    <select class="form-select form-select-sm rounded-pill" name="categoria">
-                        <option value="">Todas las categorías</option>
-                        {% for cat in categories %}
-                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
-                        {% endfor %}
-                    </select>
+                           placeholder="Buscar por nombre o descripción...">
                 </div>
                 <div class="col-md-3 d-flex gap-2">
                     <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3">
                         <i class="bi bi-funnel me-1"></i>Filtrar
                     </button>
-                    {% if search or selected_category %}
+                    {% if search %}
                     <a href="{{ url_for('products.list_products') }}" class="btn btn-sm btn-outline-secondary rounded-pill">
                         Limpiar
                     </a>
@@ -68,9 +55,7 @@
                         <tr>
                             <th class="ps-4" style="width: 70px;">Foto</th>
                             <th>Producto</th>
-                            <th>Presentación</th>
-                            <th>Categoría</th>
-                            <th class="text-end">Precio ($ ARS)</th>
+                            <th class="text-end">Precio por litro</th>
                             <th class="text-center">Etiqueta</th>
                             <th class="text-center">Disponibilidad</th>
                             <th class="pe-4 text-end">Acciones</th>
@@ -81,8 +66,8 @@
                         <tr>
                             <!-- Foto -->
                             <td class="ps-4">
-                                {% if product.image_filename %}
-                                <img src="{{ url_for('static', filename='uploads/' + product.image_filename) }}"
+                                {% if product.image_url %}
+                                <img src="{{ product.image_url }}"
                                      alt="{{ product.name }}"
                                      class="rounded-3 border"
                                      style="width: 50px; height: 50px; object-fit: cover;">
@@ -101,25 +86,14 @@
                                 {% endif %}
                             </td>
 
-                            <!-- Presentación -->
-                            <td>
-                                <span class="badge bg-light text-dark border">
-                                    {{ product.presentation or 'Bidón 5 Litros' }}
-                                </span>
+                            <!-- Precio por litro (todavía no se muestra a los clientes) -->
+                            <td class="text-end">
+                                {% if product.price and product.price > 0 %}
+                                <span class="fw-bold text-success">${{ product.price|fmt }}</span>
+                                {% else %}
+                                <span class="text-muted small">Sin precio</span>
+                                {% endif %}
                             </td>
-
-                            <!-- Categoría -->
-                            <td>
-                                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">
-                                    {{ product.category }}
-                                </span>
-                            </td>
-
-                            <!-- Precio -->
-                            <td class="text-end fw-bold fs-6 text-success">
-                                ${{ (product.price if product.price else product.sale_price_usd)|fmt }}
-                            </td>
-
                             <!-- Etiqueta / Badge -->
                             <td class="text-center">
                                 {% if product.badge == 'mas-vendido' %}
@@ -211,37 +185,40 @@
     </div>
 </div>
 
-<!-- Modal Vaciar Catálogo Anterior -->
-<div class="modal fade" id="clearCatalogModal" tabindex="-1">
+<!-- Modal Reemplazar Catálogo -->
+<div class="modal fade" id="replaceCatalogModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 rounded-4">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold text-dark">
-                    <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Vaciar Catálogo Anterior
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body pt-3">
-                <p class="text-dark">
-                    ¿Estás seguro que deseas eliminar <strong>todos los productos viejos</strong> (celulares, electrónica) y sus fotos?
-                </p>
-                <div class="alert alert-warning border-0 rounded-3 small">
-                    <i class="bi bi-info-circle me-1"></i> Esta acción dejará el catálogo limpio para comenzar a cargar únicamente los productos de Mundolimp. No afecta los pedidos recibidos.
+            <form method="POST" action="{{ url_for('products.replace_catalog') }}">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark">
+                        <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Reemplazar catálogo
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-            </div>
-            <div class="modal-footer border-0 pt-0">
-                <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">
-                    Cancelar
-                </button>
-                <form method="POST" action="{{ url_for('products.clear_old_catalog') }}">
+                <div class="modal-body pt-3">
+                    <p class="text-dark mb-2">
+                        Se van a <strong>borrar los {{ products|length }} productos cargados</strong> y se van a cargar
+                        los <strong>{{ total_catalogo }} productos de MUNDOLIMP</strong> con la imagen de su bidón, sin precio.
+                    </p>
+                    <div class="alert alert-warning border-0 rounded-3 small mb-3">
+                        <i class="bi bi-info-circle me-1"></i> Los pedidos ya recibidos no se borran: conservan el nombre de cada producto.
+                        Los productos borrados no se pueden recuperar.
+                    </div>
+                    <label class="form-label small fw-bold text-dark" for="confirmReplace">Escribí <code>REEMPLAZAR</code> para confirmar</label>
+                    <input type="text" class="form-control rounded-3" id="confirmReplace" name="confirmacion" autocomplete="off" required>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-danger rounded-pill fw-bold">
-                        <i class="bi bi-trash3 me-1"></i>Sí, Vaciar Catálogo
+                        <i class="bi bi-arrow-repeat me-1"></i>Reemplazar catálogo
                     </button>
-                </form>
-            </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+
 {% endblock %}
 
 {% block extra_scripts %}

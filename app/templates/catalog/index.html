@@ -18,17 +18,17 @@
                     Productos de Limpieza Profesional & Hogar
                 </h1>
                 <p class="lead mb-3 mb-md-4 text-white-75 fs-6 fs-md-5">
-                    Lavandinas, detergentes, suavizantes, desengrasantes y artículos de limpieza de alto rendimiento. Envíos a comercios y particulares.
+                    Elegí tus productos, indicá cuántos litros necesitás y te enviamos el presupuesto. Envíos a comercios y particulares.
                 </p>
                 <div class="d-flex align-items-center gap-2 gap-md-3 flex-wrap">
                     <span class="badge py-1 py-md-2 px-2 px-md-3 rounded-pill bg-white bg-opacity-20 text-white border border-white border-opacity-25 small">
                         <i class="bi bi-truck me-1 text-info"></i> Envíos a Domicilio
                     </span>
                     <span class="badge py-1 py-md-2 px-2 px-md-3 rounded-pill bg-white bg-opacity-20 text-white border border-white border-opacity-25 small">
-                        <i class="bi bi-box-seam me-1 text-info"></i> {{ products_data|length }} productos disponibles
+                        <i class="bi bi-box-seam me-1 text-info"></i> {{ products|length }} productos disponibles
                     </span>
                     <span class="badge py-1 py-md-2 px-2 px-md-3 rounded-pill bg-white bg-opacity-20 text-white border border-white border-opacity-25 small">
-                        <i class="bi bi-cash-coin me-1 text-info"></i> Precios Directos
+                        <i class="bi bi-receipt me-1 text-info"></i> Presupuesto sin cargo
                     </span>
                 </div>
             </div>
@@ -46,7 +46,7 @@
     <div class="container-fluid px-2 px-sm-3 px-md-4 py-2 py-sm-3">
         <div class="row align-items-center g-2 g-md-3">
             <!-- Search Bar -->
-            <div class="col-12 col-md-5 col-lg-4">
+            <div class="col-12 col-md-8 col-lg-6">
                 <div class="input-group search-input-group">
                     <span class="input-group-text bg-light border-end-0">
                         <i class="bi bi-search text-muted"></i>
@@ -55,7 +55,7 @@
                         type="search"
                         class="form-control bg-light border-start-0 ps-0"
                         id="searchInput"
-                        placeholder="Buscar lavandina, cloro, detergente..."
+                        placeholder="Buscar lavandina, detergente, suavizante..."
                         value="{{ search_query }}"
                         autocomplete="off"
                         autocapitalize="off"
@@ -66,27 +66,10 @@
                     </button>
                 </div>
             </div>
-
-            <!-- Category Filter Buttons -->
-            <div class="col-12 col-md-7 col-lg-8">
-                <div class="d-flex gap-2 overflow-x-auto pb-1 pb-md-0 category-filter-scroll">
-                    <button class="btn btn-sm category-filter {% if not selected_category or selected_category == 'Todos' %}active{% endif %}"
-                            data-category="Todos">
-                        <i class="bi bi-grid-3x3-gap me-1"></i>Todos
-                    </button>
-                    {% for cat in categories %}
-                    <button class="btn btn-sm category-filter {% if selected_category == cat %}active{% endif %}"
-                            data-category="{{ cat }}">
-                        {% if 'Lavandinas' in cat %}<i class="bi bi-droplet-half me-1"></i>
-                        {% elif 'Detergentes' in cat %}<i class="bi bi-stars me-1"></i>
-                        {% elif 'Jabones' in cat %}<i class="bi bi-shield-check me-1"></i>
-                        {% elif 'Pisos' in cat %}<i class="bi bi-flower1 me-1"></i>
-                        {% elif 'Automotor' in cat %}<i class="bi bi-truck me-1"></i>
-                        {% else %}<i class="bi bi-box-seam me-1"></i>{% endif %}
-                        {{ cat }}
-                    </button>
-                    {% endfor %}
-                </div>
+            <div class="col-12 col-md-4 col-lg-6 text-md-end">
+                <span class="small text-muted">
+                    <i class="bi bi-droplet-half text-primary me-1"></i>Todos los productos se piden por litro
+                </span>
             </div>
         </div>
     </div>
@@ -98,18 +81,14 @@
     <div id="noResults" class="text-center py-5 d-none">
         <i class="bi bi-search text-muted display-3 mb-3 d-block"></i>
         <h4 class="text-dark fw-bold">No se encontraron productos</h4>
-        <p class="text-muted">Probá con otro término de búsqueda o seleccioná otra categoría.</p>
+        <p class="text-muted">Probá con otro término de búsqueda.</p>
     </div>
 
     <div class="row g-2 g-sm-3 g-lg-4" id="productsGrid">
-        {% for item in products_data %}
-        {% set product = item.product %}
-        {% set ars_price = item.ars_price %}
+        {% for product in products %}
         <div class="col-6 col-md-4 col-lg-3 product-card-col"
              data-name="{{ product.name|lower }}"
-             data-brand="{{ (product.brand or '')|lower }}"
-             data-description="{{ (product.description or '')|lower }}"
-             data-category="{{ product.category }}">
+             data-description="{{ (product.description or '')|lower }}">
             <div class="card product-card h-100 border-0 shadow-sm rounded-3 rounded-md-4 overflow-hidden position-relative">
 
                 <!-- Badge -->
@@ -127,9 +106,9 @@
 
                 <!-- Product Image -->
                 <div class="product-image-container cursor-pointer" onclick="openProductModal({{ product.id }})">
-                    {% if product.image_filename %}
+                    {% if product.image_url %}
                     <img
-                        src="{{ url_for('static', filename='uploads/' + product.image_filename) }}"
+                        src="{{ product.image_url }}"
                         alt="{{ product.name }}"
                         class="product-image"
                         loading="lazy"
@@ -143,50 +122,41 @@
 
                 <!-- Card Body -->
                 <div class="card-body d-flex flex-column p-2 p-sm-3">
-                    <!-- Category & Presentation -->
-                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-1 mb-1 mb-sm-2">
-                        <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle text-truncate" style="font-size: 0.65rem; max-width: 100%;">
-                            {{ product.category }}
-                        </span>
-                        <span class="badge rounded-pill bg-light text-dark border text-truncate" style="font-size: 0.65rem; max-width: 100%;">
-                            {{ product.presentation or 'Bidón 5 Litros' }}
-                        </span>
-                    </div>
-
                     <!-- Product Name -->
                     <h6 class="fw-bold text-dark mb-1 product-name cursor-pointer" onclick="openProductModal({{ product.id }})">
                         {{ product.name }}
                     </h6>
 
-                    <!-- Description preview -->
                     {% if product.description %}
                     <p class="small text-muted mb-2 product-description d-none d-md-block">
                         {{ product.description[:75] }}{% if product.description|length > 75 %}...{% endif %}
                     </p>
                     {% endif %}
 
-                    <!-- Price & Stock -->
                     <div class="mt-auto pt-1 pt-sm-2">
-                        <div class="d-flex justify-content-between align-items-baseline mb-1 mb-sm-2">
-                            <div>
-                                <span class="text-muted d-block" style="font-size: 0.68rem; line-height: 1;">Precio</span>
-                                <span class="fw-bold text-success product-price-val">${{ ars_price|fmt(0) }}</span>
-                            </div>
-                            {% if not product.stock %}
-                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill small" style="font-size: 0.65rem;">
-                                Sin stock
-                            </span>
-                            {% endif %}
-                        </div>
-
-                        <!-- Add to Cart Button -->
                         {% if product.stock %}
+                        <!-- Litros + Agregar -->
+                        <label class="text-muted d-block mb-1" for="litros-{{ product.id }}" style="font-size: 0.7rem;">Litros</label>
+                        <div class="input-group input-group-sm mb-2 liters-input-group">
+                            <input type="number"
+                                   class="form-control text-center fw-bold liters-input"
+                                   id="litros-{{ product.id }}"
+                                   value="1" min="1" step="1" inputmode="numeric"
+                                   aria-label="Cantidad de litros de {{ product.name }}">
+                            <span class="input-group-text">L</span>
+                        </div>
                         <button class="btn btn-primary rounded-pill w-100 fw-bold btn-sm py-1 py-sm-2 shadow-sm d-flex align-items-center justify-content-center gap-1 btn-add-cart"
-                                onclick="event.stopPropagation(); addToCart({id: {{ product.id }}, name: '{{ product.name|replace("'", "\\'") }}', presentation: '{{ (product.presentation or 'Bidón 5 Litros')|replace("'", "\\'") }}', price: {{ ars_price }}, image: '{{ product.image_filename or '' }}'})">
+                                data-product-id="{{ product.id }}"
+                                data-product-name="{{ product.name }}"
+                                data-product-image="{{ product.image_url or '' }}"
+                                onclick="event.stopPropagation(); addToCartFromCard(this)">
                             <i class="bi bi-cart-plus fs-6"></i>
                             <span class="btn-add-label">Agregar al Pedido</span>
                         </button>
                         {% else %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill small mb-2" style="font-size: 0.65rem;">
+                            Sin stock
+                        </span>
                         <button class="btn btn-light text-muted rounded-pill w-100 fw-medium btn-sm py-1 py-sm-2" disabled>
                             Agotado
                         </button>
@@ -216,7 +186,7 @@
         </div>
         <div class="text-start">
             <div class="small text-muted floating-cart-count" style="line-height: 1.1;">0 productos</div>
-            <div class="fs-6 fw-bold text-dark floating-cart-total" style="line-height: 1.1;">$0</div>
+            <div class="fs-6 fw-bold text-dark floating-cart-total" style="line-height: 1.1;">0 litros</div>
         </div>
         <div class="ms-1 ps-2 border-start border-dark border-opacity-25">
             <span class="text-dark fw-bold small">Ver Pedido <i class="bi bi-arrow-right"></i></span>
@@ -277,14 +247,14 @@
                         <!-- Items renderizados dinámicamente por cart.js -->
                     </div>
 
-                    <!-- Total del Pedido -->
+                    <!-- Resumen del Pedido (sin precios: se envía proforma) -->
                     <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="fs-5 fw-bold text-dark">Total a Abonar:</span>
-                            <span class="fs-4 fw-bold text-success" id="cartTotalDisplay">$0</span>
+                            <span class="fs-6 fw-bold text-dark">Total de litros:</span>
+                            <span class="fs-5 fw-bold text-primary" id="cartTotalDisplay">0 L</span>
                         </div>
                         <div class="small text-muted mt-1">
-                            <i class="bi bi-info-circle me-1"></i> Se abona al momento de la entrega en efectivo o transferencia.
+                            <i class="bi bi-info-circle me-1"></i> Cuando recibamos tu pedido te enviamos el presupuesto (proforma) con el precio final.
                         </div>
                     </div>
 

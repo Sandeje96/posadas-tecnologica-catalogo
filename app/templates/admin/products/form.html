@@ -43,43 +43,19 @@
                                    required>
                         </div>
 
-                        <!-- Categoría y Presentación -->
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold small text-dark">Categoría <span class="text-danger">*</span></label>
-                                <select class="form-select rounded-3" name="category" required>
-                                    {% for cat in categories %}
-                                    <option value="{{ cat }}" {% if product and product.category == cat %}selected{% endif %}>
-                                        {{ cat }}
-                                    </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold small text-dark">Presentación Habitual</label>
-                                <select class="form-select rounded-3" name="presentation">
-                                    {% for pres in presentaciones %}
-                                    <option value="{{ pres }}" {% if product and (product.presentation == pres or (not product.presentation and pres == 'Bidón 5 Litros')) %}selected{% endif %}>
-                                        {{ pres }}
-                                    </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                        </div>
-
                         <!-- Precio en ARS y Badge -->
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
                                 <label class="form-label fw-bold small text-dark">
-                                    Precio de Venta ($ ARS) <span class="text-danger">*</span>
+                                    Precio por litro ($ ARS)
                                 </label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light fw-bold text-success">$</span>
                                     <input type="number" class="form-control rounded-end-3 fw-bold fs-5 text-dark" name="price"
                                            value="{{ product.price|int if product and product.price else (product.sale_price_usd|int if product else '0') }}"
-                                           step="1" min="0" placeholder="0" required>
+                                           step="1" min="0" placeholder="0">
                                 </div>
-                                <div class="form-text small text-muted">Precio final visible al cliente en el catálogo.</div>
+                                <div class="form-text small text-muted">Opcional. Por ahora no se muestra a los clientes: el precio va en la proforma.</div>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-bold small text-dark">Etiqueta Promocional (Opcional)</label>
@@ -114,8 +90,8 @@
                     </div>
                     <div class="card-body p-4">
                         <div class="image-upload-preview mb-3" id="imagePreview">
-                            {% if product and product.image_filename %}
-                            <img src="{{ url_for('static', filename='uploads/' + product.image_filename) }}"
+                            {% if product and product.image_url %}
+                            <img src="{{ product.image_url }}"
                                  alt="Vista previa" id="previewImg" class="img-preview-shown">
                             {% else %}
                             <div class="img-preview-placeholder" id="previewPlaceholder">

@@ -6,52 +6,32 @@ from app.models import Product, Order, OrderItem, Setting
 
 catalog_bp = Blueprint('catalog', __name__)
 
-CATEGORIES = [
-    'Lavandinas y Cloro',
-    'Detergentes y Desengrasantes',
-    'Jabones y Suavizantes',
-    'Pisos y Aromatizantes',
-    'Automotor e Industria',
-    'Accesorios y Varios'
-]
+# Los productos se venden por litro: el cliente elige el producto y escribe cuántos litros quiere.
+# Por ahora no se muestran precios; el administrativo le envía la proforma al cliente.
+PRESENTACION_LITROS = 'Litros'
 
 
 def _render_catalog(public_view=False):
-    categoria = request.args.get('categoria', '')
     buscar = request.args.get('buscar', '').strip()
 
     query = Product.query.filter(
         db.or_(Product.is_active == True, Product.is_active == None)
     )
 
-    if categoria and categoria != 'Todos':
-        query = query.filter(Product.category == categoria)
-
     if buscar:
         search_term = f'%{buscar}%'
         query = query.filter(
             db.or_(
                 Product.name.ilike(search_term),
-                Product.brand.ilike(search_term),
-                Product.description.ilike(search_term),
-                Product.category.ilike(search_term)
+                Product.description.ilike(search_term)
             )
         )
 
-    products = query.order_by(Product.stock.desc(), Product.created_at.desc()).all()
-
-    products_data = []
-    for product in products:
-        products_data.append({
-            'product': product,
-            'ars_price': float(product.price_ars)
-        })
+    products = query.order_by(Product.stock.desc(), Product.name.asc()).all()
 
     return render_template(
         'catalog/index.html',
-        products_data=products_data,
-        categories=CATEGORIES,
-        selected_category=categoria,
+        products=products,
         search_query=buscar,
         public_view=public_view
     )
@@ -76,15 +56,23 @@ def product_detail(product_id):
     return jsonify({
         'id': product.id,
         'name': product.name,
-        'brand': product.brand or 'Mundolimp',
         'description': product.description or '',
-        'category': product.category,
-        'presentation': getattr(product, 'presentation', 'Bidón 5 Litros') or 'Bidón 5 Litros',
-        'price_ars': float(product.price_ars),
         'stock': bool(product.stock),
         'badge': product.badge or '',
-        'image_filename': product.image_filename or ''
+        'image_url': product.image_url or ''
     })
+
+
+def _litros_validos(valor):
+    """Devuelve la cantidad de litros como entero >= 1, o None si no es válida."""
+    try:
+        texto = str(valor).strip()
+        if not texto.isdigit():
+            return None
+        litros = int(texto)
+        return litros if litros >= 1 else None
+    except (TypeError, ValueError):
+        return None
 
 
 @catalog_bp.route('/checkout', methods=['POST'])
@@ -136,29 +124,33 @@ def checkout():
         db.session.add(nuevo_pedido)
         db.session.flush()
 
+        items_validos = 0
         for item in items_data:
-            p_id = item.get('product_id')
-            if p_id:
-                real_product = Product.query.get(p_id)
-                if not real_product:
-                    p_id = None
-            p_name = item.get('product_name') or 'Producto Mundolimp'
-            presentation = item.get('presentation') or 'Bidón 5 Litros'
-            qty = Decimal(str(item.get('quantity', 1)))
-            u_price = Decimal(str(item.get('unit_price', 0)))
-            subtotal = qty * u_price
-            total_pedido += subtotal
+            litros = _litros_validos(item.get('quantity'))
+            if litros is None:
+                db.session.rollback()
+                return jsonify({'success': False, 'error': 'La cantidad de litros debe ser un número entero mayor o igual a 1.'}), 400
 
+            p_id = item.get('product_id')
+            real_product = Product.query.get(p_id) if p_id else None
+            if real_product:
+                p_name = real_product.name
+            else:
+                p_id = None
+                p_name = (item.get('product_name') or 'Producto Mundolimp').strip()[:200]
+
+            # Sin precios por ahora: el administrativo envía la proforma al cliente.
             order_item = OrderItem(
                 order_id=nuevo_pedido.id,
-                product_id=p_id if p_id else None,
+                product_id=p_id,
                 product_name=p_name,
-                presentation=presentation,
-                quantity=qty,
-                unit_price=u_price,
-                subtotal=subtotal
+                presentation=PRESENTACION_LITROS,
+                quantity=Decimal(litros),
+                unit_price=Decimal('0'),
+                subtotal=Decimal('0')
             )
             db.session.add(order_item)
+            items_validos += 1
 
         nuevo_pedido.total_amount = total_pedido
         db.session.commit()
@@ -167,7 +159,7 @@ def checkout():
             'success': True,
             'order_id': nuevo_pedido.id,
             'order_number': nuevo_pedido.order_number,
-            'total_amount': float(total_pedido),
+            'items': items_validos,
             'customer_name': customer_name
         })
 

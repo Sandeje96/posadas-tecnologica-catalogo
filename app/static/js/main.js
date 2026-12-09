@@ -36,13 +36,10 @@ function fmtAR(value, decimals = 2) {
 function initCatalogFilters() {
   const searchInput = document.getElementById('searchInput');
   const clearSearch = document.getElementById('clearSearch');
-  const categoryButtons = document.querySelectorAll('.category-filter');
   const productCols = document.querySelectorAll('.product-card-col');
   const noResults = document.getElementById('noResults');
 
   if (!searchInput) return;
-
-  let activeCategory = 'Todos';
 
   function filterProducts() {
     const searchTerm = searchInput.value.toLowerCase().trim();
@@ -57,7 +54,6 @@ function initCatalogFilters() {
       const brand = col.dataset.brand || '';
       const model = col.dataset.model || '';
       const desc = col.dataset.description || '';
-      const category = col.dataset.category || '';
 
       const matchesSearch = !searchTerm ||
         name.includes(searchTerm) ||
@@ -65,9 +61,7 @@ function initCatalogFilters() {
         model.includes(searchTerm) ||
         desc.includes(searchTerm);
 
-      const matchesCategory = activeCategory === 'Todos' || category === activeCategory;
-
-      if (matchesSearch && matchesCategory) {
+      if (matchesSearch) {
         col.style.display = '';
         visibleCount++;
       } else {
@@ -89,15 +83,6 @@ function initCatalogFilters() {
       searchInput.focus();
     });
   }
-
-  categoryButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeCategory = btn.dataset.category;
-      categoryButtons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      filterProducts();
-    });
-  });
 
   // Run initial filter (in case of pre-filled search)
   filterProducts();
@@ -143,54 +128,62 @@ function openProductModal(productId) {
         return badges[data.badge] || '';
       })() : '';
 
-      const imgHtml = data.image_filename
-        ? `<img src="/static/uploads/${data.image_filename}" alt="${data.name}" class="img-fluid rounded-4 border" style="max-height: 280px; object-fit: contain; width: 100%;">`
+      const name = escapeHtml(data.name);
+      const imgHtml = data.image_url
+        ? `<img src="${escapeHtml(data.image_url)}" alt="${name}" class="img-fluid rounded-4 border bg-white" style="max-height: 320px; object-fit: contain; width: 100%;">`
         : `<div class="d-flex align-items-center justify-content-center rounded-4 bg-light border p-3" style="height: 220px;">
              <img src="/static/img/logo.png" alt="Mundolimp" class="img-fluid" style="max-height: 120px; object-fit: contain;">
            </div>`;
 
-      const priceFormatted = Number(data.price_ars).toLocaleString('es-AR');
-
-      const actionBtn = data.stock
-        ? `<button class="btn btn-primary rounded-pill w-100 py-3 fw-bold fs-6 shadow-sm"
-                   onclick="addToCart({id: ${data.id}, name: '${data.name.replace(/'/g, "\\'")}', presentation: '${(data.presentation || 'Bidón 5 Litros').replace(/'/g, "\\'")}', price: ${data.price_ars}, image: '${data.image_filename || ''}'}); bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();">
+      const actionHtml = data.stock
+        ? `<label class="form-label small fw-bold text-dark" for="modalLitros">¿Cuántos litros necesitás?</label>
+           <div class="input-group mb-3">
+             <input type="number" class="form-control form-control-lg text-center fw-bold" id="modalLitros"
+                    value="1" min="1" step="1" inputmode="numeric">
+             <span class="input-group-text">litros</span>
+           </div>
+           <button class="btn btn-primary rounded-pill w-100 py-3 fw-bold fs-6 shadow-sm" id="modalAddBtn">
              <i class="bi bi-cart-plus me-2 fs-5"></i>Agregar al Pedido
-           </button>`
+           </button>
+           <p class="small text-muted mt-3 mb-0">
+             <i class="bi bi-info-circle me-1"></i>El precio te lo enviamos en el presupuesto cuando recibimos tu pedido.
+           </p>`
         : `<button class="btn btn-secondary rounded-pill w-100 py-3 fw-bold" disabled>
              <i class="bi bi-x-circle me-2"></i>Sin Stock Por el Momento
            </button>`;
 
       modalBody.innerHTML = `
         <div class="row g-0">
-          <div class="col-md-5 p-4 bg-light d-flex flex-column align-items-center justify-content-center text-center">
+          <div class="col-md-6 p-4 bg-light d-flex flex-column align-items-center justify-content-center text-center">
             ${imgHtml}
-            <div class="mt-3 d-flex gap-2 flex-wrap justify-content-center">
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">
-                ${data.category}
-              </span>
-              ${badgeHtml}
-            </div>
+            ${badgeHtml ? `<div class="mt-3">${badgeHtml}</div>` : ''}
           </div>
-          <div class="col-md-7 p-4">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="badge bg-light text-dark border px-3 py-1 fw-bold">${data.presentation || 'Bidón 5 Litros'}</span>
+          <div class="col-md-6 p-4">
+            <div class="d-flex justify-content-end mb-2">
               ${stockBadge}
             </div>
 
-            <h3 class="fw-bold text-dark mb-2">${data.name}</h3>
+            <h3 class="fw-bold text-dark mb-2">${name}</h3>
 
-            ${data.description ? `<p class="text-muted small mb-3">${data.description}</p>` : ''}
+            ${data.description ? `<p class="text-muted small mb-3">${escapeHtml(data.description)}</p>` : ''}
 
-            <div class="mb-4 p-3 bg-light rounded-4 border">
-              <span class="text-muted small fw-bold text-uppercase d-block mb-1">Precio Directo de Fábrica</span>
-              <div class="fw-bold text-success fs-2">
-                $${priceFormatted}
-              </div>
-            </div>
-
-            ${actionBtn}
+            ${actionHtml}
           </div>
         </div>`;
+
+      const addBtn = document.getElementById('modalAddBtn');
+      if (addBtn) {
+        addBtn.addEventListener('click', () => {
+          const input = document.getElementById('modalLitros');
+          const ok = addToCart({ id: data.id, name: data.name, image: data.image_url || '' }, input.value);
+          if (ok) {
+            bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+          } else {
+            input.focus();
+            input.select();
+          }
+        });
+      }
     })
     .catch(err => {
       modalBody.innerHTML = `

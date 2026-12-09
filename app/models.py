@@ -89,6 +89,20 @@ class Product(db.Model):
     sales = db.relationship('Sale', backref='product', lazy=True)
 
     @property
+    def image_url(self):
+        """URL de la imagen del producto.
+
+        - Imágenes del catálogo oficial: ruta dentro de /static (ej. 'img/productos/mekasil.webp').
+        - Imágenes subidas desde el panel: solo el nombre de archivo, guardado en /static/uploads.
+        """
+        from flask import url_for
+        if not self.image_filename:
+            return None
+        if '/' in self.image_filename:
+            return url_for('static', filename=self.image_filename)
+        return url_for('static', filename='uploads/' + self.image_filename)
+
+    @property
     def price_ars(self):
         """Retorna el precio en ARS del producto"""
         if self.price is not None and float(self.price) > 0:

@@ -113,7 +113,6 @@
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-4">Producto</th>
-                                <th>Presentación</th>
                                 <th class="text-center">Cantidad</th>
                                 <th class="text-end">Precio Unitario</th>
                                 <th class="text-end pe-4">Subtotal</th>
@@ -121,30 +120,44 @@
                         </thead>
                         <tbody>
                             {% for item in order.items %}
+                            {% set es_litros = item.presentation == 'Litros' %}
                             <tr>
                                 <td class="ps-4">
                                     <div class="fw-bold text-dark">{{ item.product_name }}</div>
-                                    {% if item.product and item.product.category %}
-                                    <span class="badge bg-light text-muted border small">{{ item.product.category }}</span>
+                                    {% if item.presentation and not es_litros %}
+                                    <span class="badge bg-light text-muted border small">{{ item.presentation }}</span>
                                     {% endif %}
                                 </td>
-                                <td>
-                                    <span class="badge bg-light text-dark border">{{ item.presentation or '—' }}</span>
+                                <td class="text-center fw-bold fs-6">
+                                    {% if es_litros %}{{ item.quantity|int }} L{% else %}{{ item.quantity|fmt(0) }}{% endif %}
                                 </td>
-                                <td class="text-center fw-bold fs-6">{{ item.quantity }}</td>
-                                <td class="text-end text-muted">${{ item.unit_price|fmt }}</td>
-                                <td class="text-end pe-4 fw-bold text-dark">${{ item.subtotal|fmt }}</td>
+                                <td class="text-end text-muted">
+                                    {% if item.unit_price and item.unit_price > 0 %}${{ item.unit_price|fmt }}{% else %}<span class="small">A cotizar</span>{% endif %}
+                                </td>
+                                <td class="text-end pe-4 fw-bold text-dark">
+                                    {% if item.subtotal and item.subtotal > 0 %}${{ item.subtotal|fmt }}{% else %}<span class="small text-muted fw-normal">A cotizar</span>{% endif %}
+                                </td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">Sin ítems registrados</td>
+                                <td colspan="4" class="text-center py-4 text-muted">Sin ítems registrados</td>
                             </tr>
                             {% endfor %}
                         </tbody>
                         <tfoot class="table-light">
+                            {% set total_litros = order.items|selectattr('presentation', 'equalto', 'Litros')|map(attribute='quantity')|sum %}
+                            {% if total_litros %}
                             <tr>
-                                <td colspan="4" class="text-end fw-bold py-3 fs-5">TOTAL:</td>
-                                <td class="text-end pe-4 fw-bold py-3 fs-5 text-success">${{ order.total_amount|fmt }}</td>
+                                <td class="ps-4 fw-bold py-3">TOTAL LITROS:</td>
+                                <td class="text-center fw-bold py-3 fs-6">{{ total_litros|int }} L</td>
+                                <td colspan="2"></td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold py-3 fs-5">TOTAL:</td>
+                                <td class="text-end pe-4 fw-bold py-3 fs-5 text-success">
+                                    {% if order.total_amount and order.total_amount > 0 %}${{ order.total_amount|fmt }}{% else %}<span class="fs-6 text-muted">A cotizar (enviar proforma)</span>{% endif %}
+                                </td>
                             </tr>
                         </tfoot>
                     </table>
