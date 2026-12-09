@@ -234,19 +234,20 @@
 </div>
 
 <!-- Shopping Cart & Checkout Modal -->
-<div class="modal fade" id="cartModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+<div class="modal fade cart-modal" id="cartModal" tabindex="-1">
+    <!-- En celular ocupa toda la pantalla para escribir cómodo y no mover la página de atrás -->
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
             <!-- Modal Header -->
-            <div class="modal-header bg-primary text-white border-0 py-3 px-4">
+            <div class="modal-header bg-primary text-white border-0 py-3 px-3 px-sm-4">
                 <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
-                    <i class="bi bi-cart3"></i> Mi Pedido de Limpieza
+                    <i class="bi bi-cart3"></i> Mi Pedido
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
 
             <!-- Modal Body -->
-            <div class="modal-body p-4 bg-light">
+            <div class="modal-body p-3 p-sm-4 bg-light">
                 <!-- Estado Vacío -->
                 <div id="cartEmptyState" class="text-center py-5 d-none">
                     <i class="bi bi-cart-x display-2 text-muted mb-3 d-block"></i>
@@ -280,7 +281,7 @@
                     </div>
 
                     <!-- Formulario de Entrega -->
-                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-2">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4 bg-white mb-2">
                         <h6 class="fw-bold text-dark mb-3">
                             <i class="bi bi-geo-alt-fill text-primary me-2"></i>Datos de Entrega y Contacto
                         </h6>
@@ -309,11 +310,11 @@
             </div>
 
             <!-- Modal Footer -->
-            <div class="modal-footer border-0 bg-white px-4 py-3 d-flex justify-content-between">
-                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">
-                    Seguir Comprando
+            <div class="modal-footer border-top bg-white px-3 px-sm-4 py-2 py-sm-3 d-flex flex-nowrap gap-2 cart-modal-footer">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 flex-shrink-0" data-bs-dismiss="modal">
+                    <i class="bi bi-arrow-left d-sm-none"></i><span class="d-none d-sm-inline">Seguir Comprando</span><span class="d-sm-none ms-1">Volver</span>
                 </button>
-                <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold" id="btnSubmitOrder" onclick="submitOrder(event)">
+                <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold flex-grow-1 flex-sm-grow-0 ms-sm-auto" id="btnSubmitOrder" onclick="submitOrder(event)">
                     <i class="bi bi-check-circle me-1"></i> Confirmar Pedido
                 </button>
             </div>

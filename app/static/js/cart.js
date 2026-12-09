@@ -170,13 +170,13 @@ function renderCartModal() {
       : `<div class="rounded-3 bg-light border d-flex align-items-center justify-content-center p-1" style="width: 48px; height: 48px;"><img src="/static/img/logo.png" alt="Mundolimp" style="width: 100%; height: 100%; object-fit: contain;"></div>`;
 
     html += `
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 mb-2 bg-white rounded-3 border">
-        <div class="d-flex align-items-center gap-3">
+      <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 p-2 mb-2 bg-white rounded-3 border">
+        <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width: 0;">
           ${imgTag}
           <div class="fw-bold text-dark small">${name}</div>
         </div>
 
-        <div class="d-flex align-items-center gap-2 ms-auto">
+        <div class="d-flex align-items-center justify-content-end gap-2">
           <div class="input-group input-group-sm" style="width: 150px;">
             <button class="btn btn-outline-secondary px-2" type="button" onclick="updateQuantity(${item.id}, -1)" aria-label="Restar un litro">
               <i class="bi bi-dash"></i>

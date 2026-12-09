@@ -796,3 +796,22 @@ html, body {
   .hero-facts { gap: 0.35rem !important; }
   .hero-facts li { font-size: 0.7rem; padding: 0.3rem 0.6rem; gap: 0.3rem; }
 }
+
+/* Ventanas emergentes: el deslizamiento no se pasa a la página de atrás */
+.modal,
+.modal-body {
+  overscroll-behavior: contain;
+}
+
+/* Carrito en celular: pantalla completa, sin esquinas redondeadas ni márgenes */
+@media (max-width: 575.98px) {
+  .cart-modal .modal-content {
+    border-radius: 0 !important;
+  }
+  .cart-modal .modal-body {
+    -webkit-overflow-scrolling: touch;
+  }
+  .cart-modal-footer {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
