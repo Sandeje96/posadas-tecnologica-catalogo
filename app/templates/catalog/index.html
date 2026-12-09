@@ -135,21 +135,9 @@
 
                     <div class="mt-auto pt-1 pt-sm-2">
                         {% if product.stock %}
-                        <!-- Litros + Agregar -->
-                        <label class="text-muted d-block mb-1" for="litros-{{ product.id }}" style="font-size: 0.7rem;">Litros</label>
-                        <div class="input-group input-group-sm mb-2 liters-input-group">
-                            <input type="number"
-                                   class="form-control text-center fw-bold liters-input"
-                                   id="litros-{{ product.id }}"
-                                   value="1" min="1" step="1" inputmode="numeric"
-                                   aria-label="Cantidad de litros de {{ product.name }}">
-                            <span class="input-group-text">L</span>
-                        </div>
+                        <!-- Abre el detalle del producto, donde se ingresan los litros -->
                         <button class="btn btn-primary rounded-pill w-100 fw-bold btn-sm py-1 py-sm-2 shadow-sm d-flex align-items-center justify-content-center gap-1 btn-add-cart"
-                                data-product-id="{{ product.id }}"
-                                data-product-name="{{ product.name }}"
-                                data-product-image="{{ product.image_url or '' }}"
-                                onclick="event.stopPropagation(); addToCartFromCard(this)">
+                                onclick="event.stopPropagation(); openProductModal({{ product.id }})">
                             <i class="bi bi-cart-plus fs-6"></i>
                             <span class="btn-add-label">Agregar al Pedido</span>
                         </button>

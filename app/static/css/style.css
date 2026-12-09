@@ -634,3 +634,11 @@ html, body {
   flex-shrink: 0;
 }
 
+
+/* Casillero de litros del detalle de producto: texto guía claro, sin negrita */
+#modalLitros::placeholder {
+  color: #adb5bd;
+  font-weight: 400;
+  font-size: 0.95rem;
+  opacity: 1;
+}

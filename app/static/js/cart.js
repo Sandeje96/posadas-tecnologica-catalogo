@@ -72,24 +72,6 @@ function addToCart(product, litros = 1) {
   return true;
 }
 
-/* Botón "Agregar" de una card: toma los litros del input de esa card. */
-function addToCartFromCard(btn) {
-  const productId = parseInt(btn.dataset.productId, 10);
-  const input = document.getElementById(`litros-${productId}`);
-  const ok = addToCart({
-    id: productId,
-    name: btn.dataset.productName,
-    image: btn.dataset.productImage || ''
-  }, input ? input.value : 1);
-
-  if (!ok && input) {
-    input.focus();
-    input.select();
-  } else if (input) {
-    input.value = 1;
-  }
-}
-
 function setQuantity(productId, value) {
   const cart = getCart();
   const item = cart.find(i => i.id === productId);

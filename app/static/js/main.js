@@ -137,10 +137,11 @@ function openProductModal(productId) {
 
       const actionHtml = data.stock
         ? `<label class="form-label small fw-bold text-dark" for="modalLitros">¿Cuántos litros necesitás?</label>
-           <div class="input-group mb-3">
+           <div class="input-group has-validation mb-3">
              <input type="number" class="form-control form-control-lg text-center fw-bold" id="modalLitros"
-                    value="1" min="1" step="1" inputmode="numeric">
+                    min="1" step="1" inputmode="numeric" placeholder="Ingresá la cantidad de litros">
              <span class="input-group-text">litros</span>
+             <div class="invalid-feedback">Ingresá un número entero de litros, mínimo 1.</div>
            </div>
            <button class="btn btn-primary rounded-pill w-100 py-3 fw-bold fs-6 shadow-sm" id="modalAddBtn">
              <i class="bi bi-cart-plus me-2 fs-5"></i>Agregar al Pedido
@@ -172,17 +173,27 @@ function openProductModal(productId) {
         </div>`;
 
       const addBtn = document.getElementById('modalAddBtn');
-      if (addBtn) {
-        addBtn.addEventListener('click', () => {
-          const input = document.getElementById('modalLitros');
-          const ok = addToCart({ id: data.id, name: data.name, image: data.image_url || '' }, input.value);
-          if (ok) {
-            bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
-          } else {
-            input.focus();
-            input.select();
+      const litrosInput = document.getElementById('modalLitros');
+      if (addBtn && litrosInput) {
+        const agregar = () => {
+          // Sin valor sugerido: el cliente tiene que escribir los litros sí o sí
+          if (parseLitros(litrosInput.value) === null) {
+            litrosInput.classList.add('is-invalid');
+            litrosInput.focus();
+            return;
           }
-        });
+          addToCart({ id: data.id, name: data.name, image: data.image_url || '' }, litrosInput.value);
+          bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+        };
+        addBtn.addEventListener('click', agregar);
+        litrosInput.addEventListener('input', () => litrosInput.classList.remove('is-invalid'));
+        litrosInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') agregar(); });
+        // Con el modal ya visible, el cursor queda en el casillero de litros
+        if (modalEl.classList.contains('show')) {
+          litrosInput.focus();
+        } else {
+          modalEl.addEventListener('shown.bs.modal', () => litrosInput.focus(), { once: true });
+        }
       }
     })
     .catch(err => {
