@@ -465,8 +465,151 @@ h1, h2, h3, h4, h5, h6 {
 
 /* --- Hero Banner --- */
 .hero-banner {
-  background: linear-gradient(135deg, #0369a1 0%, #0284c7 60%, #0ea5e9 100%);
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.16) 0, rgba(255, 255, 255, 0) 38%),
+    radial-gradient(circle at 10% 110%, rgba(14, 165, 233, 0.55) 0, rgba(14, 165, 233, 0) 45%),
+    linear-gradient(135deg, #075985 0%, #0369a1 45%, #0284c7 100%);
+  padding: 1.5rem 0;
 }
+
+@media (min-width: 768px) {
+  .hero-banner { padding: 2.75rem 0; }
+}
+
+/* Etiqueta superior */
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #FFFFFF;
+  color: #0369a1;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+.hero-title {
+  font-size: clamp(1.55rem, 4.2vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  max-width: 22ch;
+}
+
+.hero-title-accent {
+  color: #FDE047; /* amarillo cálido para destacar sobre el azul */
+}
+
+.hero-subtitle {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+  max-width: 46ch;
+}
+
+/* Pasos "Cómo hacer tu pedido" (vidrio esmerilado) */
+.hero-steps { max-width: 720px; }
+
+.hero-step {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 100%;
+  padding: 0.6rem 0.7rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.hero-step-num {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  color: #0369a1;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.hero-step-title {
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.hero-step-text {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.78rem;
+  line-height: 1.25;
+  margin-top: 0.1rem;
+}
+
+@media (min-width: 768px) {
+  .hero-step { padding: 0.8rem 1rem; gap: 0.75rem; }
+  .hero-step-num { width: 34px; height: 34px; font-size: 1rem; }
+  .hero-step-title { font-size: 0.92rem; }
+}
+
+@media (max-width: 575.98px) {
+  .hero-step { flex-direction: column; text-align: center; gap: 0.35rem; }
+}
+
+/* Datos rápidos: texto blanco sobre fondo translúcido, siempre legibles */
+.hero-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(7, 89, 133, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.hero-facts li i { color: #7DD3FC; }
+
+/* Vitrina con el logo y bidones reales */
+.hero-showcase {
+  background: #FFFFFF;
+  border-radius: 24px;
+  padding: 1.25rem 1.25rem 0.5rem;
+  box-shadow: 0 24px 50px rgba(2, 44, 77, 0.35);
+  text-align: center;
+  transform: rotate(-1.2deg);
+}
+
+.hero-showcase-logo {
+  max-width: 88%;
+  max-height: 110px;
+  object-fit: contain;
+}
+
+.hero-showcase-jugs {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin-top: 0.25rem;
+}
+
+.hero-jug {
+  width: 38%;
+  height: auto;
+  object-fit: contain;
+}
+
+.hero-jug-side { margin: 0 -7%; transform: scale(0.86); }
+.hero-jug-center { position: relative; z-index: 1; }
 
 /* --- Sticky Filter Bar --- */
 .sticky-filter-bar {
@@ -641,4 +784,15 @@ html, body {
   font-weight: 400;
   font-size: 0.95rem;
   opacity: 1;
+}
+
+/* Buscador: esquinas redondeadas a la derecha cuando el botón de limpiar está oculto */
+.search-input-group:has(#clearSearch[style*="none"]) #searchInput {
+  border-top-right-radius: var(--bs-border-radius);
+  border-bottom-right-radius: var(--bs-border-radius);
+}
+
+@media (max-width: 575.98px) {
+  .hero-facts { gap: 0.35rem !important; }
+  .hero-facts li { font-size: 0.7rem; padding: 0.3rem 0.6rem; gap: 0.3rem; }
 }

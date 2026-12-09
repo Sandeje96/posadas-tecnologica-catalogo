@@ -4,49 +4,82 @@
 
 {% block content %}
 <!-- Hero Section -->
-<div class="hero-banner py-4 py-md-5 text-white position-relative overflow-hidden">
-    <div class="container-fluid px-3 px-md-4">
-        <div class="row align-items-center gy-3">
-            <div class="col-lg-8">
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Mundolimp" class="d-inline-block d-lg-none hero-mobile-logo">
-                    <span class="badge bg-white text-primary rounded-pill px-3 py-1 py-md-2 fw-bold shadow-sm">
-                        <i class="bi bi-check2-circle text-primary me-1"></i> VENTA DIRECTA DE FÁBRICA
+<section class="hero-banner text-white position-relative overflow-hidden">
+    <div class="container-fluid px-3 px-md-4 position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7 col-xl-8">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="hero-kicker">
+                        <i class="bi bi-patch-check-fill"></i> Venta directa de fábrica
                     </span>
                 </div>
-                <h1 class="display-6 display-md-5 fw-bold mb-2 mb-md-3">
-                    Productos de Limpieza Profesional & Hogar
+
+                <h1 class="hero-title fw-bold mb-2 mb-md-3">
+                    Productos de limpieza <span class="hero-title-accent">por litro</span>, directo de fábrica
                 </h1>
-                <p class="lead mb-3 mb-md-4 text-white-75 fs-6 fs-md-5">
-                    Elegí tus productos, indicá cuántos litros necesitás y te enviamos el presupuesto. Envíos a comercios y particulares.
+                <p class="hero-subtitle mb-3 mb-md-4">
+                    Pedí la cantidad exacta que necesitás. Para comercios y particulares.
                 </p>
-                <div class="d-flex align-items-center gap-2 gap-md-3 flex-wrap">
-                    <span class="badge py-1 py-md-2 px-2 px-md-3 rounded-pill bg-white bg-opacity-20 text-white border border-white border-opacity-25 small">
-                        <i class="bi bi-truck me-1 text-info"></i> Envíos a Domicilio
-                    </span>
-                    <span class="badge py-1 py-md-2 px-2 px-md-3 rounded-pill bg-white bg-opacity-20 text-white border border-white border-opacity-25 small">
-                        <i class="bi bi-box-seam me-1 text-info"></i> {{ products|length }} productos disponibles
-                    </span>
-                    <span class="badge py-1 py-md-2 px-2 px-md-3 rounded-pill bg-white bg-opacity-20 text-white border border-white border-opacity-25 small">
-                        <i class="bi bi-receipt me-1 text-info"></i> Presupuesto sin cargo
-                    </span>
-                </div>
+
+                <!-- Cómo hacer tu pedido -->
+                <ol class="hero-steps list-unstyled row g-2 g-md-3 mb-3 mb-md-4">
+                    <li class="col-4">
+                        <div class="hero-step">
+                            <span class="hero-step-num">1</span>
+                            <div>
+                                <div class="hero-step-title">Elegí el producto</div>
+                                <div class="hero-step-text d-none d-md-block">Buscalo en el catálogo</div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="col-4">
+                        <div class="hero-step">
+                            <span class="hero-step-num">2</span>
+                            <div>
+                                <div class="hero-step-title">Indicá los litros</div>
+                                <div class="hero-step-text d-none d-md-block">La cantidad que necesites</div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="col-4">
+                        <div class="hero-step">
+                            <span class="hero-step-num">3</span>
+                            <div>
+                                <div class="hero-step-title">Recibí tu presupuesto</div>
+                                <div class="hero-step-text d-none d-md-block">Te enviamos la proforma</div>
+                            </div>
+                        </div>
+                    </li>
+                </ol>
+
+                <ul class="hero-facts list-unstyled d-flex flex-wrap gap-2 mb-0">
+                    <li><i class="bi bi-box-seam"></i> {{ products|length }} productos</li>
+                    <li><i class="bi bi-truck"></i> Envíos a domicilio</li>
+                    <li class="d-none d-sm-inline-flex"><i class="bi bi-receipt"></i> Presupuesto sin cargo</li>
+                </ul>
             </div>
-            <div class="col-lg-4 d-none d-lg-flex justify-content-center">
-                <div class="p-3 text-center hero-desktop-logo-wrap">
-                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Mundolimp" class="img-fluid hero-desktop-logo">
+
+            <!-- Vitrina: logo + bidones reales -->
+            <div class="col-lg-5 col-xl-4 d-none d-lg-block">
+                <div class="hero-showcase">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Mundolimp" class="hero-showcase-logo">
+                    <div class="hero-showcase-jugs">
+                        <img src="{{ url_for('static', filename='img/productos/desengrasante-bb.webp') }}" alt="Desengrasante BB" class="hero-jug hero-jug-side">
+                        <img src="{{ url_for('static', filename='img/productos/mekasil.webp') }}" alt="Mekasil" class="hero-jug hero-jug-center">
+                        <img src="{{ url_for('static', filename='img/productos/suavizante-celeste.webp') }}" alt="Suavizante Celeste" class="hero-jug hero-jug-side">
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <!-- Search & Category Filters (Sticky Bar) -->
 <div class="sticky-filter-bar bg-white border-bottom shadow-sm">
     <div class="container-fluid px-2 px-sm-3 px-md-4 py-2 py-sm-3">
         <div class="row align-items-center g-2 g-md-3">
             <!-- Search Bar -->
-            <div class="col-12 col-md-8 col-lg-6">
+            <div class="col-12 col-lg-6">
                 <div class="input-group search-input-group">
                     <span class="input-group-text bg-light border-end-0">
                         <i class="bi bi-search text-muted"></i>
@@ -55,7 +88,7 @@
                         type="search"
                         class="form-control bg-light border-start-0 ps-0"
                         id="searchInput"
-                        placeholder="Buscar lavandina, detergente, suavizante..."
+                        placeholder="Buscar producto..."
                         value="{{ search_query }}"
                         autocomplete="off"
                         autocapitalize="off"
@@ -66,8 +99,8 @@
                     </button>
                 </div>
             </div>
-            <div class="col-12 col-md-4 col-lg-6 text-md-end">
-                <span class="small text-muted">
+            <div class="col-12 col-lg-6 text-lg-end">
+                <span class="small text-muted text-nowrap">
                     <i class="bi bi-droplet-half text-primary me-1"></i>Todos los productos se piden por litro
                 </span>
             </div>
